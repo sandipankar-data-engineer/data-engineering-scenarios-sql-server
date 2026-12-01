@@ -91,5 +91,101 @@ PRIMARY KEY - Uniquely identifies each row in a table.
 FOREIGN KEY - Establishes a relationship/link to a column in another table.
 CHECK - Limits the value range based on a logical condition.
 DEFAULT - Provides a fallback value if no value is explicitly inserted.
-Link: https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql?view=sql-server-ver17&source=recommendations
+IDENTITY - Auto-generates incremental values
+Link: 
+1. https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql?view=sql-server-ver17&source=recommendations
+2. https://www.sqlservertutorial.net/sql-server-basics/sql-server-create-table/
 */
+
+/*
+Notes:
+* PRIMARY KEY - Does not allow NULL values.
+* UNIQUE - Allows NULL values.
+* Referencial Constraint - Referential actions in SQL are rules defined on a FOREIGN KEY constraint that dictate how changes to a row in a parent table affect dependent rows in a child table.
+    List of Referencial Constraint:
+    ON DELETE CASCADE - Deletes dependent child records
+    ON DELETE SET NULL - Sets child FK to NULL
+    ON DELETE SET DEFAULT - Sets child FK to DEFAULT
+    ON DELETE NO ACTION - Prevents deletion if dependent records exist
+    ON UPDATE CASCADE - Updates dependent FK values
+    ON UPDATE SET NULL - Sets child FK to NULL
+    ON UPDATE SET DEFAULT - Sets child FK to DEFAULT
+    ON UPDATE NO ACTION - Prevents update if dependent records exist
+* Column-level: Constraint is defined alongside the column.
+* Table-level: Constraint is defined separately after column definitions.
+*/
+
+CREATE TABLE [retailStore].[retail].BUSINESS_PARTNER (
+BPID INT IDENTITY(20000000,1) PRIMARY KEY,
+NAME1 NVARCHAR(256) NOT NULL,
+NAME2 NVARCHAR(256),
+NAME3 NVARCHAR(256),
+NAME4 NVARCHAR(256),
+VAT VARCHAR(10) UNIQUE NOT NULL,
+ADDRESS NVARCHAR(256),
+CITY NVARCHAR(256),
+POSTALCODE NVARCHAR(256),
+COUNTRY VARCHAR(2) NOT NULL,
+PARTNERSHIP_DURATION INT CHECK(PARTNERSHIP_DURATION >= 10),
+ACTIVE_STATUS VARCHAR(1) DEFAULT 'X'
+);
+
+CREATE TABLE [retailStore].[retail].CONTACT (
+CONDTACTID VARCHAR,
+CONTACT_TYPE VARCHAR(10),
+CONTACT_VALUE VARCHAR(256) NOT NULL,
+ACTIVE_STATUS VARCHAR(1) DEFAULT 'X',
+BPID INT,
+CONSTRAINT CONDTRACTID_CONST PRIMARY KEY(CONDTACTID),
+CONSTRAINT CONTACT_TYPE_CONST CHECK (CONTACT_TYPE IN ('PHONE', 'TELEPHONE', 'FAX', 'EMAIL') AND CONTACT_TYPE IS NOT NULL),
+CONSTRAINT FOREGINBPID FOREIGN KEY(BPID) REFERENCES retail.BUSINESS_PARTNER(BPID) ON DELETE CASCADE
+);
+
+
+/*
+Indexes Within CREATE TABLE
+Clustered Index: Sorts and stores the actual table rows in order based on the index key.
+Nonclustered Index: Creates a separate structure with sorted key values and pointers to the underlying rows.
+*/
+
+-- CLUSTERED INDEX --
+CREATE TABLE dbo.Employee
+(
+    EmployeeID INT NOT NULL,
+    FirstName VARCHAR(50),
+
+    CONSTRAINT PK_Employee
+        PRIMARY KEY CLUSTERED (EmployeeID)
+);
+
+-- NONCLUSTERED INDEX --
+CREATE TABLE retail.Employee
+(
+    EmployeeID INT NOT NULL PRIMARY KEY,
+    Email VARCHAR(100),
+
+    INDEX IX_Employee_Email NONCLUSTERED (Email)
+);
+
+-- ALTER TABLE --
+-- Statement to ADD new column --
+ALTER TABLE retail.Employee
+ADD 
+NAME1 VARCHAR(256),
+BPID INT FOREIGN KEY REFERENCES [retail].[BUSINESS_PARTNER](BPID) ON DELETE CASCADE;
+
+
+-- Statement to ALTER a column defination --
+ALTER TABLE retail.Employee
+ALTER COLUMN NAME1 TEXT;
+
+-- Statement to DROP a column -- 
+ALTER TABLE retail.Employee
+DROP COLUMN NAME1;
+
+
+-- DROP TABLE --
+DROP TABLE retail.Employee;
+
+-- TRUNCATE TABLE --
+TRUNCATE TABLE retail.CONTACT;
