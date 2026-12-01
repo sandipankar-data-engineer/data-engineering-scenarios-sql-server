@@ -182,9 +182,11 @@ ALTER COLUMN NAME1 TEXT;
 ALTER TABLE retail.Employee
 DROP COLUMN NAME1;
 
-
 -- DROP TABLE --
 DROP TABLE retail.Employee;
 
 -- TRUNCATE TABLE --
 TRUNCATE TABLE retail.CONTACT;
+
+-- Show Table in SQL Server --
+SELECT * FROM sys.tables; -- List all the tables in a particular database
