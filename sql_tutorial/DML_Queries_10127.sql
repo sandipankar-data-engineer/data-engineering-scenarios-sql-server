@@ -22,7 +22,8 @@ DELETE FROM [retail].[BUSINESS_PARTNER] WHERE ACTIVE_STATUS IS NULL;
 
 -- MERGE --
 /*
-The MERGE statement (often called an "UPSERT") allows you to conditionally insert, update, or delete records in a target table based on the results of a join with a source table—all in a single atomic transaction.
+The MERGE statement (often called an "UPSERT") allows you to conditionally insert, update, or delete records 
+in a target table based on the results of a join with a source table—all in a single atomic transaction.
 */
 MERGE [retail].[BUSINESS_PARTNER] AS t 
 USING [retail].[secondaryBUSINESS_PARTNER] AS s
