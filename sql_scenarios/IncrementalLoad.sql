@@ -74,10 +74,12 @@ CREATE TABLE dbo.ETL_Control
     LastLoadTimestamp DATETIME2(3)
 );
 
--- Auxillary Code --
+-- Auxillary Code (Optional) --
+
+TRUNCATE TABLE master.dbo.SRC_CUSTOMER;
 
 INSERT INTO master.dbo.SRC_CUSTOMER
-SELECT * FROM [STAGING].[STG].[CUSTOMER_STG] WHERE CREATEDATE = CAST('2026-11-28 12:39:23.0000000' AS datetime2);
+SELECT * FROM [STAGING].[DBO].[CUSTOMER_STG] -- WHERE CREATEDATE = CAST('2026-12-04 12:39:00.0000000' AS datetime2);
 
 SELECT * FROM master.dbo.SRC_CUSTOMER;
 
@@ -89,3 +91,42 @@ DECLARE @LastLoadTimestamp DATETIME2(3);
 DECLARE @CurrentLoadTimestamp DATETIME2(3);
 
 -- Fetching the LastLoadTimestamp from the Control table and store it in LastLoadTimestamp variable
+SELECT @LastLoadTimestamp =  LastLoadTimestamp FROM master.dbo.ETL_Control WHERE TableName = 'SRC_CUSTOMER';
+SELECT @LastLoadTimestamp;
+
+-- Storing the Current Timestamp
+SET @CurrentLoadTimestamp = CAST('2026-12-04 15:39:00.000' AS datetime2);
+SELECT @CurrentLoadTimestamp;
+
+SELECT CUST_ID, NAME, CITY 
+FROM master.dbo.SRC_CUSTOMER 
+WHERE CreatedDate > @LastLoadTimestamp
+AND NOT EXISTS (SELECT 1 FROM master.dbo.TGT_CUSTOMER WHERE TGT_CUSTOMER.CUST_ID = SRC_CUSTOMER.CUST_ID);
+
+-- Inserting new records --
+INSERT INTO master.dbo.TGT_CUSTOMER 
+(CUST_ID, NAME, CITY)
+SELECT CUST_ID, NAME, CITY 
+FROM master.dbo.SRC_CUSTOMER 
+WHERE CreatedDate > @LastLoadTimestamp
+AND NOT EXISTS (SELECT 1 FROM master.dbo.TGT_CUSTOMER WHERE TGT_CUSTOMER.CUST_ID = SRC_CUSTOMER.CUST_ID);
+
+-- Updating modified records --
+UPDATE master.dbo.TGT_CUSTOMER 
+SET
+CUST_ID = SRC.CUST_ID,
+NAME = SRC.NAME,
+CITY = SRC.CITY
+FROM master.dbo.SRC_CUSTOMER AS SRC INNER JOIN master.dbo.TGT_CUSTOMER AS TGT
+ON SRC.CUST_ID = TGT.CUST_ID 
+WHERE SRC.ModifiedDate > @LastLoadTimestamp;
+
+
+-- Update the Current Timestamp in the Control table --
+UPDATE master.dbo.ETL_Control 
+SET LastLoadTimestamp = @CurrentLoadTimestamp 
+WHERE TableName = 'SRC_CUSTOMER';
+
+
+SELECT * FROM master.dbo.TGT_CUSTOMER;
+SELECT * FROM master.dbo.ETL_Control;
