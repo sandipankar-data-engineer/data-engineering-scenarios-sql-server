@@ -95,7 +95,7 @@ SELECT @LastLoadTimestamp =  LastLoadTimestamp FROM master.dbo.ETL_Control WHERE
 SELECT @LastLoadTimestamp;
 
 -- Storing the Current Timestamp
-SET @CurrentLoadTimestamp = CAST('2026-12-04 15:39:00.000' AS datetime2);
+SET @CurrentLoadTimestamp =  SYSUTCDATETIME(); --CAST('2026-12-04 15:39:00.000' AS datetime2);
 SELECT @CurrentLoadTimestamp;
 
 SELECT CUST_ID, NAME, CITY 
